@@ -1,0 +1,27 @@
+{
+  "name": "mobilityleaflet",
+  "private": true,
+  "type": "module",
+  "description": "The Leaflet viewer of the MobilityDB ecosystem: moving objects read from a file or a MobilityAPI collection, their positions computed by MEOS.js in the browser.",
+  "license": "PostgreSQL",
+  "scripts": {
+    "data": "node tools/prepare_trips.mjs",
+    "test": "node tools/check_trips.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "meos.js": "https://github.com/MobilityDB/MEOS.js/releases/download/v2.0.0-beta.1/meos.js-2.0.0-beta.1.tgz"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.12",
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.2",
+    "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

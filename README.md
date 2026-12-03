@@ -1,102 +1,49 @@
-# MobilityDB Leaflet
+# MobilityLeaflet
 
-Welcome to the Spatiotemporal Data Visualization Tool, an interactive map for visualizing moving object data from a MobilityDB database! 
+The Leaflet viewer of the MobilityDB ecosystem: moving objects drawn over OpenStreetMap, each
+position computed by [MEOS.js](https://github.com/MobilityDB/MEOS.js) at the clock of the page.
 
-This project was created as part of a Master's thesis in Computer Science and makes use of open-source technologies including MobilityDB, pg_tileserv, Leaflet, React, and FastAPI.
+The page holds every trip as a MEOS.js temporal point and asks MEOS for its position at each tick
+of the clock (`positionAt` of `meos.js/viewer`); it computes no position of its own. The trips come
+from one of two sources:
 
-The master thesis can be found [here](Master_Thesis_Florian_Baudry_2023.pdf).
+- **A file** — `public/data/trips.hexwkb`, one trip per line in hex WKB, SRID 4326.
+- **A MobilityAPI collection** — with `?cid=<collection>`, the moving features of that collection of
+  [MobilityAPI](https://github.com/MobilityDB/MobilityAPI), read from its `tgsequence` resources.
+  MobilityAPI serves the collections of MobilityDB and of the other engines it has a backend for,
+  so the page needs no database or server of its own.
 
+## Run
 
-![MobilityDB_Leaflet](https://github.com/MobilityDB/MobilityDB-Leaflet/assets/33914132/df4d6497-65f9-4fbc-9b60-c591aab4bc02)
+```bash
+npm install
+npm run data        # writes public/data/trips.hexwkb from MobilityDB's BerlinMOD trips
+npm run dev         # serves the page; open the address it prints
+```
 
-## Main Features
+`npm run data` reads `meos/examples/data/berlinmod_trips.csv` of MobilityDB (SRID 3857) and has
+MEOS.js transform it once to SRID 4326. `node tools/prepare_trips.mjs <path-or-url>` reads another
+file of the same layout.
 
-- **Dynamic Visualization**: Our tool offers the possibility to visualize moving objects on an interactive map.
-- **Temporal Control**: Control the time frame for the visualized data, providing options to play, pause, and navigate through time.
-- **Object Filtering**: The tool allows you to limit the number of objects displayed, ensuring efficient visualization.
-- **Dataset Compatibility**: Currently compatible with the AIS dataset, and designed with extendibility for additional datasets.
+To show a MobilityAPI collection, open the page with `?cid=<collection>`. The dev and preview
+servers proxy `/collections` to MobilityAPI at `http://localhost:8088`, or at `MFAPI_ORIGIN`:
 
-## Project Structure
+```bash
+MFAPI_ORIGIN=http://localhost:8088 npm run dev
+```
 
-This project consists of two main directories:
+## Check
 
-- `frontend`: This directory contains the React and Leaflet code for the frontend of the application.
-- `backend`: This directory contains a FastAPI server written in Python that communicates with the MobilityDB database.
+```bash
+npm test            # every trip of the file decodes and positionAt answers its first and
+                    # last positions as its MF-JSON states them; the same trips, given as
+                    # the documents a MobilityAPI collection answers, read back as the same
+                    # trips (no server needed)
+npm run build       # type-checks and builds the page into dist/
+```
 
-## Prerequisites
+## Origin
 
-Before you begin, ensure you have met the following requirements:
-
-- You have installed the latest version of Python 3, Node.JS, and PostgreSQL
-- You have a PostgreSQL database with the PostGIS and [MobilityDB](https://github.com/MobilityDB/MobilityDB) extensions installed
-
-
-## Datasets
-
-This visualization tool can be used with various moving object datasets. Currently, it supports the following dataset:
-
-### AIS Data
-
-Our project uses the AIS (Automatic Identification System) dataset available [here](https://web.ais.dk/aisdata/). The AIS system is used for tracking and identifying marine vessels, providing a wealth of spatio-temporal data. Please visit the link to get access to the AIS data.
-
-If you wish to add support for another dataset, please check out the 'Contributing' section. We'd love to make this tool compatible with more types of moving object data!
-
-
-#### Importing the AIS Dataset
-
-Follow the instructions below to import the AIS dataset:
-
-1. Download your preferred dataset from [AIS](https://web.ais.dk/aisdata/).
-2. Create a database named `ais`.
-3. Add the `input_ais()` function to this database. This function can be found in the [functions.sql](functions.sql) file. ⚠️ Be sure to modify the line `FROM '/mnt/g/ais_datasets/aisdk-2023-05-23/aisdk-2023-05-23.csv' DELIMITER ',' CSV HEADER;` to point to the correct location of the downloaded file.
-4. Execute the function.
-
-Your data should now be imported!
-
-After setting up pg_tileserv, you should be able to see the new function in the GUI of pg_tileserv (which runs by default on port 7802).
-
-![image](https://github.com/MobilityDB/MobilityDB-Leaflet/assets/33914132/3a6cb2f5-9d95-450b-be21-f655541d5a08)
-
-
-
-## Getting Started
-
-To get the application running, you need to set up the backend server, frontend server, and the `pg_tileserv` for serving map tiles:
-
-### Backend
-
-1. Navigate to the `backend` directory.
-2. Install the required Python packages with `pip install -r requirements.txt`.
-3. Copy the `.env.dist` file to a `.env` file
-4. Modify the `.env` file to match your database information
-5. Run the FastAPI server with `uvicorn wsgi:app`.
-
-### pg_tileserv
-
-`pg_tileserv` is a server that provides map tiles from your PostGIS data.
-
-1. Download and install `pg_tileserv` from its [GitHub repository](https://github.com/CrunchyData/pg_tileserv).
-2. Ensure that `pg_tileserv` is configured to access your PostgreSQL database, which should have the PostGIS and MobilityDB extensions installed.
-3. Run `pg_tileserv`.
-
-### Frontend
-
-1. Navigate to the `frontend` directory.
-2. Install the required Node.js packages with `npm install`.
-3. Ensure that the `local_ip` constant in `App.js` is set to your local IP address and `db_name` is set to `ais`
-4. Start the React application with `npm start`.
-
-
-
-After setting up all components, you should be able to see the application running at `localhost:3000`!
-
-
-
-## Contributing
-
-This is an open-source project, and contributions are welcome! Feel free to submit a pull request or create an issue. 
-
-## License
-
-This project is licensed under the [PostgreSQL License](https://www.postgresql.org/about/licence/). See the `LICENSE` file for more details.
-
+The viewer comes from the master's thesis
+[Master_Thesis_Florian_Baudry_2023.pdf](Master_Thesis_Florian_Baudry_2023.pdf), which describes
+its interaction design over a MobilityDB database.
