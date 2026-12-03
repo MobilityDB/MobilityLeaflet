@@ -1,3 +1,4 @@
-mobilityLeaflet/*
+node_modules
+dist
+public/data
 .env
-.idea/*
